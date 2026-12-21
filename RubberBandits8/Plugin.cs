@@ -60,20 +60,12 @@ namespace RB8
             if (Time.unscaledTime < next) return;
             next = Time.unscaledTime + 0.5f;
             SteamUsersGrow.Tick();
-            try { TopBar8.Tick(); } catch (Exception e) { Plugin.L.LogError("TopBar8: " + e.Message); }
-            try { Points8.Tick(); } catch (Exception e) { Plugin.L.LogError("points8: " + e.Message); }
-            foreach (var p in UnityEngine.Object.FindObjectsOfType<RagdollPioNetPlayer>())
-            {
-                var l = p.m_playerInfos;
-                if (l == null) continue;
-                while (l.Count < Indices) l.Add(null);
-            }
         }
     }
 
     public static class PadSlots
     {
-        static InputManager im; static InputSystemSingleton_Client isc;
+        internal static InputManager im; internal static InputSystemSingleton_Client isc; // set by the Awake hooks
         static readonly int[] lastIds = new int[Plugin.Slots];
 
         static float readyAt = -1;
@@ -103,8 +95,6 @@ namespace RB8
                 if (have) continue;
                 for (int i = 0; i < s.Length; i++) if (s[i] == null) { s[i] = g; changed = true; Plugin.L.LogInfo("pad " + (i + 1) + " (controller index " + (Plugin.SlotOfPad(i) + 1) + ") <- " + g.name + " #" + g.deviceId); break; }
             }
-            if (im == null) im = UnityEngine.Object.FindObjectOfType<InputManager>();
-            if (isc == null) isc = UnityEngine.Object.FindObjectOfType<InputSystemSingleton_Client>();
             if (im != null && (changed || im.gamepads == null || im.gamepads.Length != Plugin.Slots || Differs(im.gamepads))) Write(im.gamepads = Make(), im.gamepadsBool = Bools(), im);
             if (isc != null && (changed || isc.gamepads == null || isc.gamepads.Length != Plugin.Slots || Differs(isc.gamepads))) { isc.gamepads = Make(); isc.gamepadsBool = Bools(); }
         }

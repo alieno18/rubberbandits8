@@ -11,16 +11,15 @@ namespace RB8
     {
         public const string RowName = "RB8 PlayersRow2";
 
-        public static void Tick()
+        public static void Apply(TopBarController tb)
         {
-            foreach (var tb in Resources.FindObjectsOfTypeAll<TopBarController>())
+            try
             {
-                if (tb == null || !tb.gameObject.scene.IsValid()) continue;
                 var arr = tb.topBarPlayers;
-                if (arr == null || arr.Length == 0 || arr.Length >= Plugin.Pads) continue;
-                try { Extend(tb, arr); }
-                catch (Exception e) { Plugin.L.LogError("top bar: " + e); }
+                if (arr == null || arr.Length == 0 || arr.Length >= Plugin.Pads) return;
+                Extend(tb, arr);
             }
+            catch (Exception e) { Plugin.L.LogError("top bar: " + e); }
         }
 
         static void Extend(TopBarController tb, Il2CppReferenceArray<TopBarPlayer> arr)

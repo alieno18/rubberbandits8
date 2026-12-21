@@ -10,28 +10,36 @@ namespace RB8
         static readonly int[] Loot = { 50, 40, 30, 20, 20, 20, 20, 20 };
         const int N = 8;
 
-        public static void Tick()
+        public static void Server(PointsScreenController_Server p)
         {
-            var all = UnityEngine.Object.FindObjectsOfType<PointsScreenController_Server>();
-            if (all == null) return;
-            foreach (var p in all)
+            try
             {
-                if (p == null) continue;
                 if (p.placementPoints == null || p.placementPoints.Length < N) p.placementPoints = Grow(p.placementPoints, Points);
                 if (p.placementLoot == null || p.placementLoot.Length < N) p.placementLoot = Grow(p.placementLoot, Loot);
                 Pad(p.roundScores); Pad(p.roundLoot);
             }
-            foreach (var c in Resources.FindObjectsOfTypeAll<PointsScreenController_Client>())
+            catch (Exception e) { Plugin.L.LogError("points server: " + e); }
+        }
+
+        public static void Client(PointsScreenController_Client c)
+        {
+            try
             {
-                if (c == null || c.allPointsScreenPlayers == null || c.allPointsScreenPlayers.Length == 0) continue;
-                if (c.allPointsScreenPlayers.Length < N) ExtendClient(c);
-                else if (c.allPointsScreenPlayers[0] != null && c.allPointsScreenPlayers[0].gameObject.activeInHierarchy) { live = c; Follow(c); }
+                var a = c.allPointsScreenPlayers;
+                if (a == null || a.Length == 0) return;
+                if (a.Length < N) ExtendClient(c);
+                live = c;
             }
+            catch (Exception e) { Plugin.L.LogError("points client: " + e); }
         }
 
         static PointsScreenController_Client live;
-        // called every frame by the plugin behaviour while the points screen is up
-        public static void Frame() { try { if (live != null && live.allPointsScreenPlayers[0].gameObject.activeInHierarchy) Follow(live); else live = null; } catch { live = null; } }
+        // every frame: only does something while the points screen is visible
+        public static void Frame()
+        {
+            try { if (live != null && live.allPointsScreenPlayers[0].gameObject.activeInHierarchy) Follow(live); }
+            catch { live = null; }
+        }
 
         // the score panel's animation drives "Player Bar" width only for rows 1-4 (clip paths): mirror it on rows 5-8,
         // the score number is anchored to that bar's right edge

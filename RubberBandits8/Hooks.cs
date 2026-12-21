@@ -11,6 +11,7 @@ namespace RB8
     {
         static void Prefix(InputManager __instance)
         {
+            PadSlots.im = __instance;
             try
             {
                 __instance.gamepads = new Il2CppReferenceArray<Gamepad>(Plugin.Slots);
@@ -26,6 +27,7 @@ namespace RB8
     {
         static void Prefix(InputSystemSingleton_Client __instance)
         {
+            PadSlots.isc = __instance;
             try
             {
                 __instance.gamepads = new Il2CppReferenceArray<Gamepad>(Plugin.Slots);
